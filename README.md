@@ -37,7 +37,11 @@ Remove-Item Env:STATIC_EXPORT
 
 The resulting `out/` folder contains the deployable website. Upload its contents, including `_next/`, to the confirmed xneelo website directory, normally `public_html/`. Keep a backup of the current hosted website before replacing it. The deployment artifact contains the browser interactions and assets.
 
-The workflow currently produces the deployment artifact. Connecting automatic uploads requires the hosting destination and deployment credentials to be configured securely.
+The workflow also supports automatic uploads over explicit FTPS (port 21, verified TLS). In GitHub Settings → Secrets and variables → Actions, add repository secrets `XNEELO_FTP_HOST`, `XNEELO_FTP_USER` and `XNEELO_FTP_PASSWORD`. Use the certificate-matching server hostname supplied by xneelo.
+
+Add repository variable `XNEELO_FTP_DIR` with the confirmed website directory as seen by that FTP user (usually `/public_html/`, or `/` for a user restricted to the website folder). After confirming these settings, set repository variable `XNEELO_DEPLOY_ENABLED` to `true`. Until then the upload job is skipped. Use Actions → Build and deploy website to xneelo → Run workflow for the first deployment; subsequent pushes to main build and deploy automatically.
+
+The `production` environment can have GitHub protection rules. Each deployment first downloads the existing files it will replace and saves them as a 14-day GitHub artifact. A backup failure prevents uploads. The uploader sends assets before HTML and never deletes remote files, mail, databases or unrelated directories. Uploads are not atomic; if one fails, rerun the workflow or restore the backed-up files via FTPS. Keep an independent hosting backup as well. The backup manifest lists newly introduced paths. Verify https://www.361true.co.za/ after each deployment. If a previous site's index.php takes precedence over index.html, resolve that in the hosting panel after backing it up.
 
 ## Explore the homepage
 

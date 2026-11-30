@@ -1,4 +1,4 @@
-name: Build website for xneelo
+name: Build and deploy website to xneelo
 
 on:
   push:
@@ -7,6 +7,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: xneelo-production
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -27,3 +31,35 @@ jobs:
           path: out/
           if-no-files-found: error
           retention-days: 14
+
+  deploy:
+    needs: build
+    if: vars.XNEELO_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: 361true-xneelo
+          path: out/
+      - name: Back up files that will be replaced
+        run: python3 scripts/deploy_xneelo.py backup
+        env:
+          XNEELO_FTP_HOST: ${{ secrets.XNEELO_FTP_HOST }}
+          XNEELO_FTP_USER: ${{ secrets.XNEELO_FTP_USER }}
+          XNEELO_FTP_PASSWORD: ${{ secrets.XNEELO_FTP_PASSWORD }}
+          XNEELO_FTP_DIR: ${{ vars.XNEELO_FTP_DIR }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xneelo-before-deploy-${{ github.run_id }}
+          path: deployment-backup/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload website over verified TLS
+        run: python3 scripts/deploy_xneelo.py deploy
+        env:
+          XNEELO_FTP_HOST: ${{ secrets.XNEELO_FTP_HOST }}
+          XNEELO_FTP_USER: ${{ secrets.XNEELO_FTP_USER }}
+          XNEELO_FTP_PASSWORD: ${{ secrets.XNEELO_FTP_PASSWORD }}
+          XNEELO_FTP_DIR: ${{ vars.XNEELO_FTP_DIR }}

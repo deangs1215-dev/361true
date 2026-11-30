@@ -8,4 +8,8 @@ out/
 *.zip
 .env*
 !.env.example
+output/
+tmp/
+deployment-backup/
+__pycache__/
 
