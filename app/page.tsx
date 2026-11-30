@@ -7,6 +7,8 @@ import {
   AudioLines,
   Boxes,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Pause,
   Play,
   ZoomIn,
@@ -54,10 +56,41 @@ function Brand() {
     </a>
   );
 }
-function Enquiry() {
+function Enquiry({ wanted }: { wanted: number[] }) {
+  const [submission, setSubmission] = useState<"idle" | "sending" | "sent" | "error">("idle");
   return (
-    <form className="enquiry" onSubmit={(e) => e.preventDefault()}>
-      <div>
+    <form
+      className="enquiry"
+      method="post"
+      action="/contact.php"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (submission === "sending") return;
+        const form = event.currentTarget;
+        const fields = Object.fromEntries(new FormData(form));
+        setSubmission("sending");
+        try {
+          const response = await fetch(form.action, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ...fields,
+              "Selected modules": wanted.map((i) => modules[i].name).join(", "),
+            }),
+          });
+          if (!response.ok || (await response.json()).sent !== true) {
+            throw new Error("Enquiry was not accepted.");
+          }
+          form.reset();
+          setSubmission("sent");
+        } catch {
+          setSubmission("error");
+        }
+      }}
+    >
+      <h3>Send an enquiry</h3>
+      <p className="formIntro">Tell us what your team needs and how we can reach you.</p>
+      <fieldset disabled={submission === "sending"}>
         {[
           ["Name", "text"],
           ["Company", "text"],
@@ -67,8 +100,10 @@ function Enquiry() {
           <label key={s}>
             {s}
             <input
+              name={s}
               type={t}
               required={t !== "tel"}
+              maxLength={s === "Email" ? 254 : 120}
               autoComplete={
                 {
                   text: s === "Name" ? "name" : "organization",
@@ -81,7 +116,7 @@ function Enquiry() {
         ))}
         <label>
           Solution
-          <select defaultValue="">
+          <select name="Primary solution" defaultValue="">
             <option value="" disabled>
               Select a module
             </option>
@@ -92,28 +127,41 @@ function Enquiry() {
         </label>
         <label>
           Preferred contact
-          <select>
+          <select name="Preferred contact">
             <option>Email</option>
             <option>Telephone</option>
           </select>
         </label>
-      </div>
+      </fieldset>
       <label>
         Business requirements
-        <textarea rows={3} />
+        <textarea name="Business requirements" rows={4} required maxLength={3000} disabled={submission === "sending"} placeholder="What would you like to simplify? Tell us about your team, current tools and priorities." />
       </label>
-      <button className="btn" disabled>
-        Enquiry delivery pending
+      <label hidden aria-hidden="true">
+        Leave this field blank
+        <input name="Website" tabIndex={-1} autoComplete="off" />
+      </label>
+      <div className="briefModules">
+        <span>Modules from your workspace</span>
+        <p>{wanted.map((i) => modules[i].name).join(" · ") || "No modules selected yet."}</p>
+        <a href="#workspace">Edit selection</a>
+      </div>
+      <button className="btn primary" type="submit" disabled={submission === "sending"}>
+        {submission === "sending" ? "Sending…" : "Send enquiry"}
       </button>
-      <small>
-        Preview form. Details stay in this browser and are never sent.
-      </small>
+      <p role="status" className="enquiryStatus" data-state={submission}>
+        {submission === "sent" && "Thanks. Your enquiry was sent."}
+        {submission === "error" && (
+          <>We couldn’t send your enquiry. Try again or email <a href="mailto:dean@361true.co.za">dean@361true.co.za</a>.</>
+        )}
+      </p>
     </form>
   );
 }
 export default function Home() {
   const [demoPaused, setDemoPaused] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(true);
   const [index, setIndex] = useState(0),
     [menu, setMenu] = useState(false),
     [wanted, setWanted] = useState<number[]>([0]),
@@ -121,20 +169,43 @@ export default function Home() {
     [stage, setStage] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null),
     hero = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReducedMotion(preference.matches);
+    sync();
+    preference.addEventListener("change", sync);
+    return () => preference.removeEventListener("change", sync);
+  }, []);
+  useEffect(() => {
+    if (!menu) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenu(false);
+        menuButton.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [menu]);
   const openDemo = (i: number) => {
     setIndex(i);
     dialog.current?.showModal();
     setDemoOpen(true);
   };
+  const browseDemo = (direction: number) => {
+    setDemoPaused(true);
+    setIndex((current) => (current + direction + modules.length) % modules.length);
+  };
   useEffect(() => {
-    if (demoPaused || demoOpen) return;
+    if (demoPaused || demoOpen || reducedMotion) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) {
         setIndex((current) => (current + 1) % modules.length);
       }
-    }, 3000);
+    }, 6000);
     return () => window.clearInterval(timer);
-  }, [demoPaused, demoOpen]);
+  }, [demoPaused, demoOpen, reducedMotion]);
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) =>
@@ -156,7 +227,7 @@ export default function Home() {
       <header>
         <div className="shell nav">
           <Brand />
-          <nav className={menu ? "open" : ""} aria-label="Main navigation">
+          <nav id="main-navigation" className={menu ? "open" : ""} aria-label="Main navigation">
             {[
               ["Ecosystem", "ecosystem"],
               ["Applications", "applications"],
@@ -168,11 +239,13 @@ export default function Home() {
               </a>
             ))}
           </nav>
-          <a className="contactLink" href="#contact">
+          <a className="contactLink" href="#contact" onClick={() => setMenu(false)}>
             Let’s talk <ArrowUpRight size={16} />
           </a>
           <button
             className="hamb"
+            ref={menuButton}
+            aria-controls="main-navigation"
             onClick={() => setMenu(!menu)}
             aria-label="Toggle navigation"
             aria-expanded={menu}
@@ -246,23 +319,32 @@ export default function Home() {
               <Cube />
             </div>
             <div className="demoControls">
-              <span>
-                <i /> DEMO WORKSPACE
+              <span className="demoName">
+                <i /> {modules[index].name}
               </span>
-              <b>
+              <b aria-hidden="true">
                 {String(index + 1).padStart(2, "0")} /{" "}
                 {String(modules.length).padStart(2, "0")}
               </b>
+              <button type="button" aria-label="Previous demo" onClick={() => browseDemo(-1)}>
+                <ChevronLeft />
+              </button>
+              <button type="button" aria-label="Next demo" onClick={() => browseDemo(1)}>
+                <ChevronRight />
+              </button>
               <button
                 aria-label={
-                  demoPaused ? "Play demo slideshow" : "Pause demo slideshow"
+                  demoPaused || reducedMotion ? "Play demo slideshow" : "Pause demo slideshow"
                 }
                 title={
-                  demoPaused ? "Play demo slideshow" : "Pause demo slideshow"
+                  demoPaused || reducedMotion ? "Play demo slideshow" : "Pause demo slideshow"
                 }
-                onClick={() => setDemoPaused((paused) => !paused)}
+                onClick={() => {
+                  setDemoPaused(!(demoPaused || reducedMotion));
+                  setReducedMotion(false);
+                }}
               >
-                {demoPaused ? <Play /> : <Pause />}
+                {demoPaused || reducedMotion ? <Play /> : <Pause />}
               </button>
               <button
                 aria-label="View larger demo"
@@ -321,7 +403,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <section className="section band">
+      <section id="workspace" className="section band">
         <div className="shell split reveal">
           <div>
             <div className="eyebrow">
@@ -357,41 +439,74 @@ export default function Home() {
               ))}
             </div>
             <div className="result" aria-live="polite">
-              <small>SIMULATED WORKSPACE</small>
-              <p>
-                {wanted.map((i) => modules[i].name).join(" + ") ||
-                  "Choose a requirement to add a module."}
-              </p>
+              <small>YOUR MODULES · {wanted.length} SELECTED</small>
+              {wanted.length > 0 ? (
+                <ul className="selectedModules">
+                  {wanted.map((i) => {
+                    const { icon: Icon, name } = modules[i];
+                    return (
+                      <li key={name}>
+                        <Icon size={16} aria-hidden="true" />
+                        {name}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p>Choose a requirement to add a module.</p>
+              )}
+              <a className="btn secondary builderCta" href="#contact">Enquire about this workspace</a>
             </div>
           </div>
         </div>
       </section>
       <section id="approach" className="section shell reveal">
-        <div className="eyebrow">
-          <i /> OUR APPROACH
+        <div className="editorialGrid">
+          <div className="editorialCopy">
+            <div className="eyebrow">
+              <i /> OUR APPROACH
+            </div>
+            <h2>
+              Built around the
+              <br />
+              <span>way you work.</span>
+            </h2>
+            <div className="stages" role="group" aria-label="Project stages">
+              {stages.map(([name], i) => (
+                <button key={name} aria-pressed={stage === i} onClick={() => setStage(i)}>
+                  {name}
+                </button>
+              ))}
+            </div>
+            <div className="stageDetail" aria-live="polite">
+              <p key={stage}>{stages[stage][1]}</p>
+            </div>
+          </div>
+          <figure className="sectionMedia">
+            <img
+              src="/approach-team.webp"
+              alt="Colleagues working through a process together in an office"
+              width={1200}
+              height={800}
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
         </div>
-        <h2>
-          Built around the
-          <br />
-          <span>way you work.</span>
-        </h2>
-        <div className="stages">
-          {stages.map(([s], i) => (
-            <button
-              key={s}
-              aria-pressed={stage === i}
-              onClick={() => setStage(i)}
-            >
-              <small>0{i + 1}</small>
-              {s}
-            </button>
-          ))}
-        </div>
-        <p aria-live="polite">{stages[stage][1]}</p>
       </section>
-      <section className="band section">
-        <div className="shell split reveal">
-          <div>
+      <section className="band section operations">
+        <div className="shell editorialGrid reveal">
+          <figure className="sectionMedia operationsMedia">
+            <img
+              src="/field-service.webp"
+              alt="Field technician using a tablet beside commercial equipment"
+              width={1200}
+              height={800}
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+          <div className="editorialCopy">
             <div className="eyebrow">
               <i /> CONNECTED OPERATIONS
             </div>
@@ -401,27 +516,25 @@ export default function Home() {
               <span>to outcome.</span>
             </h2>
             <p>Follow one illustrative order across the ecosystem.</p>
-          </div>
-          <div className="builder flowbox">
-            <div className="flowline">
+            <div className="flowline" role="group" aria-label="Order journey steps">
               {journey.map(([name], i) => (
                 <button
-                  aria-label={name}
                   aria-pressed={i === step}
                   key={name}
                   onClick={() => setStep(i)}
                 >
-                  0{i + 1}
+                  {name}
                 </button>
               ))}
             </div>
-            <h3>{journey[step][0]}</h3>
-            <p aria-live="polite">{journey[step][1]}</p>
+            <div className="journeyDetail" aria-live="polite">
+              <p key={step}>{journey[step][1]}</p>
+            </div>
             <button
               className="textlink"
-              onClick={() => setStep((step + 1) % 5)}
+              onClick={() => setStep((current) => (current + 1) % journey.length)}
             >
-              {step === 4 ? "Replay journey" : "Next step"}{" "}
+              {step === journey.length - 1 ? "Replay journey" : "Next step"}{" "}
               <ArrowRight size={15} />
             </button>
           </div>
@@ -478,14 +591,14 @@ export default function Home() {
               <span>starts here.</span>
             </h2>
             <p>
-              Tell us what your business needs. Let’s explore how the 361TRUE
-              ecosystem can work for you.
+              Start with the work you want to improve. Put your priorities and
+              selected applications into an enquiry for our team.
             </p>
             <div className="closingCube">
               <Cube />
             </div>
           </div>
-          <Enquiry />
+          <Enquiry wanted={wanted} />
         </div>
       </section>
       <footer className="shell">

@@ -71,10 +71,12 @@ p {
   top: 5px;
 }
 header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 5;
   border-bottom: 1px solid #ffffff14;
-  background: #090b1a;
+  background: #090b1af2;
+  backdrop-filter: blur(18px);
 }
 .nav {
   display: flex;
@@ -139,7 +141,7 @@ footer a:hover {
   border-bottom: 1px solid var(--line);
 }
 .herogrid {
-  min-height: clamp(570px, calc(100svh - 128px), 880px);
+  min-height: clamp(500px, calc(88svh - 128px), 740px);
   display: grid;
   grid-template-columns: 51% 49%;
   align-items: center;
@@ -524,7 +526,7 @@ h1 span {
   animation: trace 0.8s ease-out;
 }
 .section {
-  padding-block: clamp(72px, 8vw, 140px);
+  padding-block: clamp(36px, 4vw, 64px);
 }
 .section .eyebrow {
   margin-bottom: 22px;
@@ -559,7 +561,7 @@ h3 {
   border-block: 1px solid var(--line);
 }
 .appList {
-  margin-top: 64px;
+  margin-top: clamp(28px, 3.5vw, 48px);
 }
 .cards {
   margin-top: 20px;
@@ -596,7 +598,7 @@ h3 {
   letter-spacing: -0.03em;
 }
 .appCard p {
-  font-size: 14px;
+  font-size: 16px;
   margin: 9px 0 20px;
 }
 .appCard small,
@@ -683,7 +685,7 @@ h3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
-  margin-top: 42px;
+  margin-top: 28px;
 }
 .principles > div {
   padding: 24px;
@@ -695,16 +697,20 @@ h3 {
   width: 96px;
   margin-top: 24px;
 }
-.enquiry > div {
+.enquiry fieldset {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+  min-width: 0;
 }
 .enquiry label {
   display: grid;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   color: #c4d6e6;
+}
+.enquiry label[hidden] {
+  display: none;
 }
 .enquiry input,
 .enquiry select,
@@ -721,8 +727,9 @@ h3 {
   margin: 16px 0;
 }
 .enquiry .btn {
-  background: #25354a;
-  color: #b8c8d8;
+  background: #187ce7;
+  color: white;
+  width: 100%;
 }
 .enquiry small {
   display: block;
@@ -840,7 +847,7 @@ body:has(dialog[open]) {
     gap: 18px;
   }
   .herogrid {
-    min-height: 590px;
+    min-height: 480px;
   }
   .herocopy .btn {
     padding: 12px;
@@ -863,7 +870,7 @@ body:has(dialog[open]) {
 }
 @media (max-width: 740px) {
   html {
-    scroll-padding-top: 18px;
+    scroll-padding-top: 84px;
   }
   .nav {
     height: 64px;
@@ -915,7 +922,7 @@ body:has(dialog[open]) {
     margin: 20px 0 16px;
   }
   .herocopy > p {
-    font-size: 15px;
+    font-size: 16px;
     max-width: 390px;
   }
   .buttons {
@@ -923,7 +930,7 @@ body:has(dialog[open]) {
     gap: 8px;
   }
   .btn {
-    font-size: 12px;
+    font-size: 14px;
   }
   .scene {
     align-self: center;
@@ -957,13 +964,10 @@ body:has(dialog[open]) {
   .intro > p,
   .split > div > p,
   .section > p {
-    font-size: 15px;
+    font-size: 16px;
   }
   .section {
-    padding-block: 62px;
-  }
-  .appList {
-    margin-top: 38px;
+    padding-block: 32px;
   }
   .appCard {
     padding: 18px;
@@ -975,7 +979,7 @@ body:has(dialog[open]) {
     font-size: 17px;
   }
   .appCard p {
-    font-size: 13px;
+    font-size: 16px;
   }
   .principles {
     grid-template-columns: 1fr;
@@ -1017,7 +1021,7 @@ body:has(dialog[open]) {
   .appCard {
     padding: 15px;
   }
-  .enquiry > div {
+  .enquiry fieldset {
     grid-template-columns: 1fr;
   }
   .demoControls {
@@ -1050,4 +1054,179 @@ body:has(dialog[open]) {
   .heroArtwork {
     transform: none;
   }
+}
+
+/* Readable controls and a clear path from exploration to a saved brief. */
+html { scroll-padding-top: 100px; }
+.eyebrow, .result small, .principles small { font-size: 12px; }
+.appCard { display: flex; flex-direction: column; }
+.cardhead { width: 100%; }
+.appCard small { margin-top: auto; font-size: 14px; }
+.cards .appCard:last-child { grid-column: 1 / -1; }
+.cards .appCard:last-child .cardhead { margin-bottom: 18px; }
+.builderCta { margin-top: 22px; width: fit-content; }
+.formIntro { margin: 12px 0 24px; font-size: 16px; }
+.enquiry .briefModules { display: block; padding: 16px; margin: 20px 0; border: 1px solid var(--line); border-radius: 6px; background: #091423; }
+.briefModules span { font-size: 14px; color: #dce9f6; }
+.briefModules p { margin: 8px 0; font-size: 14px; }
+.briefModules a { color: var(--accent); font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.enquiry textarea { resize: vertical; min-height: 110px; }
+.enquiry input, .enquiry select, .enquiry textarea { font-size: 16px; }
+.enquiry select { appearance: none; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%239bb8d3' stroke-width='1.5'/%3E%3C/svg%3E"); background-position: right 10px center; background-repeat: no-repeat; }
+.enquiry small { font-size: 13px; line-height: 1.6; }
+.enquiryStatus { font-size: 14px; }
+.enquiryStatus:not(:empty) { margin-top: 16px; }
+.enquiryStatus[data-state="sent"] { color: #8ee0c3; }
+.enquiryStatus a { color: var(--accent); text-decoration: underline; }
+.enquiry button:disabled { opacity: 0.65; }
+.chips button, .modalTabs button, .demoControls button, .modalTop button { min-height: 44px; }
+.demoControls button, .modalTop button { min-width: 44px; }
+.modalTabs button { font-size: 14px; }
+dialog .kpis small, dialog .months, dialog .minirow, dialog .crumb { font-size: 12px; }
+dialog .dash aside button { font-size: 12px; }
+@media (max-width: 740px) {
+  html { scroll-padding-top: 84px; }
+  .eyebrow { font-size: 12px; letter-spacing: .1em; }
+  .herobottom > span { display: none; }
+  .hero h1 { white-space: normal; overflow-wrap: anywhere; }
+  .enquiry { padding: 22px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .screenLive .kpis { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 480px) {
+  .cards { grid-template-columns: 1fr; gap: 14px; }
+  .appCard { padding: 24px; }
+  .appCard strong { font-size: 21px; }
+  .cardhead { margin-bottom: 22px; }
+  .buttons { align-items: stretch; }
+  .buttons .btn { flex: 1 1 100%; }
+  .contactLink { font-size: 13px; gap: 8px; }
+  .enquiry fieldset { grid-template-columns: 1fr; }
+  .demoControls span { font-size: 10px; letter-spacing: 0; }
+}
+
+.demoControls .demoName {
+  max-width: 12rem;
+  font: 600 0.875rem/1.25 Inter, "Segoe UI", sans-serif;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.demoName i { flex: 0 0 5px; }
+.demoControls button { flex: 0 0 44px; }
+
+.appCard {
+  --card-glow: #439deb35;
+  background: radial-gradient(ellipse at 4% 0, var(--card-glow), transparent 66%), #0e192c;
+}
+.appCard:nth-child(3n + 2) { --card-glow: #23bcb32e; }
+.appCard:nth-child(3n) { --card-glow: #9475ec32; }
+.appCard:focus-visible { border-color: var(--accent); }
+.cardhead svg:first-child {
+  box-sizing: content-box;
+  padding: 9px;
+  border-radius: 9px;
+  background: #83c9ff16;
+}
+.cardhead svg:last-child { transition: transform 0.24s ease; }
+.appCard:is(:hover, :focus-visible) .cardhead svg:last-child {
+  transform: translate(3px, -3px);
+}
+
+.selectedModules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.selectedModules li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #37536e;
+  border-radius: 6px;
+  padding: 7px 10px;
+  color: #dceeff;
+  background: #102c45;
+  font-size: 0.875rem;
+  animation: intro 0.3s ease both;
+}
+.selectedModules svg { color: var(--accent); }
+
+.editorialGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 68px);
+  align-items: center;
+}
+.sectionMedia {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border: 1px solid #42627d;
+  border-radius: 14px;
+  background: #12243a;
+  box-shadow: 0 22px 44px #030b194d;
+}
+.sectionMedia img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s ease;
+}
+@media (hover: hover) {
+  .sectionMedia:hover img { transform: scale(1.035); }
+}
+.operations {
+  background: radial-gradient(ellipse at 10% 55%, #123554, transparent 63%), #0a1425;
+}
+.editorialCopy h2 + p { margin-top: 16px; }
+.editorialCopy .stages,
+.editorialCopy .flowline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 24px 0 12px;
+}
+.editorialCopy .stages button,
+.editorialCopy .flowline button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 11px;
+  border: 1px solid #40526c;
+  border-radius: 6px;
+  font: 600 0.875rem/1.25 Inter, "Segoe UI", sans-serif;
+  transition: background 0.24s ease, border-color 0.24s ease;
+}
+.editorialCopy :is(.stages, .flowline) button:is(:hover, [aria-pressed="true"]) {
+  background: #153859;
+  border-color: #629dc5;
+  color: #b5e4ff;
+}
+.stageDetail,
+.journeyDetail {
+  min-height: 5rem;
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-inline-start: 3px solid var(--accent);
+  background: #67b9ff0e;
+}
+.stageDetail p,
+.journeyDetail p {
+  margin: 0;
+  min-height: 0;
+  animation: intro 0.3s ease both;
+}
+.editorialCopy .textlink { margin-top: 12px; min-height: 44px; }
+
+@media (max-width: 860px) {
+  .editorialGrid { grid-template-columns: minmax(0, 1fr); }
+  .operationsMedia { order: 1; }
+}
+@media (max-width: 480px) {
+  .demoControls b { display: none; }
+  .demoControls .demoName { font-size: 0.75rem; padding-right: 6px; }
+  .demoControls { gap: 2px; }
 }

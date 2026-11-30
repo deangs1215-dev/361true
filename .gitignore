@@ -13,3 +13,4 @@ tmp/
 deployment-backup/
 __pycache__/
 
+.next-validation/

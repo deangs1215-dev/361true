@@ -21,7 +21,7 @@ npm run typecheck
 npm start -- -p 3610
 ```
 
-Open http://127.0.0.1:3610.
+Open http://127.0.0.1:3610. If Windows locks the default build folder, set `$env:NEXT_BUILD_DIR = ".next-validation"` before building to use an isolated output directory.
 
 ## GitHub and xneelo
 
@@ -32,6 +32,7 @@ To create the same export locally in PowerShell:
 ```powershell
 $env:STATIC_EXPORT = "true"
 npm.cmd run build
+Copy-Item hosting/contact.php out/contact.php
 Remove-Item Env:STATIC_EXPORT
 ```
 
@@ -45,11 +46,12 @@ The `production` environment can have GitHub protection rules. Each deployment f
 
 ## Explore the homepage
 
-The laptop automatically cycles through seven sample applications every three seconds. Use the magnifying glass to open a larger workspace. Rotation pauses while that view is open and resumes when you close it. A pause/play control is also available. Each application card opens its corresponding demo. The requirements builder, approach stages and order-to-report journey are interactive.
+The laptop automatically cycles through seven sample applications every six seconds (paused by default when reduced motion is preferred). Use the magnifying glass to open a larger workspace. Rotation pauses while that view is open and resumes when you close it. A pause/play control is also available. Each application card opens its corresponding demo. The requirements builder, approach stages and order-to-report journey are interactive.
 
 ## Project files
 
-- `app/page.tsx` contains the homepage sections, navigation, requirements builder and enquiry preview.
+- `app/page.tsx` contains the homepage sections, navigation, requirements builder and contact form.
+- `hosting/contact.php` validates submissions and sends enquiries through xneelo's PHP mail service.
 - `components/Dashboard.tsx` holds the seven interactive frontend demonstrations.
 - `components/Modules.ts` defines module names, requirements and descriptions.
 - `components/Cube.tsx` supplies the animated decorative cube.
@@ -58,7 +60,4 @@ The laptop automatically cycles through seven sample applications every three se
 
 ## Scope
 
-This is a marketing homepage with illustrative data. The modules do not connect to customer accounts. The enquiry form is labelled as a preview and delivery is disabled until a recipient and secure delivery service are configured. The navigation targets sections within the homepage.
-
-
-
+This is a marketing homepage with illustrative data. The requirements builder carries selected modules into the contact form. On xneelo, the deployed PHP handler sends enquiries to `dean@361true.co.za`. Replies go to the visitor's address. The Next.js preview does not run PHP. After deploying the export, verify inbox delivery on xneelo.
