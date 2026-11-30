@@ -47,7 +47,7 @@ jobs:
         run: python3 scripts/deploy_xneelo.py backup
         env:
           XNEELO_FTP_HOST: ${{ secrets.XNEELO_FTP_HOST }}
-          XNEELO_FTP_USER: ${{ secrets.XNEELO_FTP_USER }}
+          XNEELO_FTP_USER: ${{ secrets.XNEELO_FTP_USERNAME }}
           XNEELO_FTP_PASSWORD: ${{ secrets.XNEELO_FTP_PASSWORD }}
           XNEELO_FTP_DIR: ${{ vars.XNEELO_FTP_DIR }}
       - uses: actions/upload-artifact@v4
@@ -60,6 +60,7 @@ jobs:
         run: python3 scripts/deploy_xneelo.py deploy
         env:
           XNEELO_FTP_HOST: ${{ secrets.XNEELO_FTP_HOST }}
-          XNEELO_FTP_USER: ${{ secrets.XNEELO_FTP_USER }}
+          XNEELO_FTP_USER: ${{ secrets.XNEELO_FTP_USERNAME }}
           XNEELO_FTP_PASSWORD: ${{ secrets.XNEELO_FTP_PASSWORD }}
           XNEELO_FTP_DIR: ${{ vars.XNEELO_FTP_DIR }}
+

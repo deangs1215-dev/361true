@@ -37,7 +37,7 @@ Remove-Item Env:STATIC_EXPORT
 
 The resulting `out/` folder contains the deployable website. Upload its contents, including `_next/`, to the confirmed xneelo website directory, normally `public_html/`. Keep a backup of the current hosted website before replacing it. The deployment artifact contains the browser interactions and assets.
 
-The workflow also supports automatic uploads over explicit FTPS (port 21, verified TLS). In GitHub Settings → Secrets and variables → Actions, add repository secrets `XNEELO_FTP_HOST`, `XNEELO_FTP_USER` and `XNEELO_FTP_PASSWORD`. Use the certificate-matching server hostname supplied by xneelo.
+The workflow also supports automatic uploads over explicit FTPS (port 21, verified TLS). In GitHub Settings → Secrets and variables → Actions, add repository secrets `XNEELO_FTP_HOST`, `XNEELO_FTP_USERNAME` and `XNEELO_FTP_PASSWORD`. Use the certificate-matching server hostname supplied by xneelo.
 
 Add repository variable `XNEELO_FTP_DIR` with the confirmed website directory as seen by that FTP user (usually `/public_html/`, or `/` for a user restricted to the website folder). After confirming these settings, set repository variable `XNEELO_DEPLOY_ENABLED` to `true`. Until then the upload job is skipped. Use Actions → Build and deploy website to xneelo → Run workflow for the first deployment; subsequent pushes to main build and deploy automatically.
 
@@ -59,5 +59,6 @@ The laptop automatically cycles through seven sample applications every three se
 ## Scope
 
 This is a marketing homepage with illustrative data. The modules do not connect to customer accounts. The enquiry form is labelled as a preview and delivery is disabled until a recipient and secure delivery service are configured. The navigation targets sections within the homepage.
+
 
 
