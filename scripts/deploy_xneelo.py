@@ -7,6 +7,21 @@ import ssl
 import sys
 
 
+class SessionReuseFTP_TLS(ftplib.FTP_TLS):
+    """Reuse the authenticated TLS session for servers requiring data-channel binding."""
+
+    def ntransfercmd(self, cmd, rest=None):
+        connection, size = ftplib.FTP.ntransfercmd(self, cmd, rest)
+        if self._prot_p:
+            try:
+                connection = self.context.wrap_socket(
+                    connection, server_hostname=self.host, session=self.sock.session)
+            except BaseException:
+                connection.close()
+                raise
+        return connection, size
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) == 2 else ''
     if mode not in ('backup', 'deploy'):
@@ -26,7 +41,7 @@ def main():
     if any(p.is_symlink() for p in source.rglob('*')):
         raise SystemExit('Symlinks are not supported in deployment artifacts.')
     backup = Path('deployment-backup')
-    ftp = ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=60)
+    ftp = SessionReuseFTP_TLS(context=ssl.create_default_context(), timeout=60)
     try:
         ftp.connect(config['XNEELO_FTP_HOST'], 21)
         ftp.login(config['XNEELO_FTP_USER'], config['XNEELO_FTP_PASSWORD'])
