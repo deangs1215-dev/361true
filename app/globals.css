@@ -1062,8 +1062,49 @@ html { scroll-padding-top: 100px; }
 .appCard { display: flex; flex-direction: column; }
 .cardhead { width: 100%; }
 .appCard small { margin-top: auto; font-size: 14px; }
-.cards .appCard:last-child { grid-column: 1 / -1; }
-.cards .appCard:last-child .cardhead { margin-bottom: 18px; }
+.cards .websiteCard {
+  --card-glow: #339cde4d;
+  border-color: #416880;
+}
+.websiteDialog {
+  width: min(1040px, 94vw);
+  padding: clamp(18px, 3vw, 34px);
+  background: radial-gradient(ellipse at top right, #163954, transparent 66%), #0a1425;
+}
+.websiteDialog .modalTop {
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.websiteDialog h2 {
+  color: var(--ink);
+  font-size: clamp(26px, 4vw, 42px);
+}
+.websiteOptions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 28px;
+}
+.websiteOption {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(18px, 2.5vw, 32px);
+  border: 1px solid #35516b;
+  border-radius: 8px;
+  background: #101e31;
+}
+.websiteAudience {
+  color: var(--accent);
+  font-size: 0.875rem;
+}
+.websiteOption .btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+@media (max-width: 860px) {
+  .websiteOptions { grid-template-columns: minmax(0, 1fr); }
+}
 .builderCta { margin-top: 22px; width: fit-content; }
 .formIntro { margin: 12px 0 24px; font-size: 16px; }
 .enquiry .briefModules { display: block; padding: 16px; margin: 20px 0; border: 1px solid var(--line); border-radius: 6px; background: #091423; }

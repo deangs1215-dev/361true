@@ -9,6 +9,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Globe,
   Pause,
   Play,
   ZoomIn,
@@ -19,6 +20,24 @@ import {
 import { Cube } from "../components/Cube";
 import { modules } from "../components/Modules";
 import { Dashboard } from "../components/Dashboard";
+
+const websiteOptions = [
+  {
+    name: "Starter Website",
+    audience: "For new and small businesses",
+    description: "Establish a professional online presence with a landing page or a compact brochure site. Give people a clear picture of what you do and an easy way to get in touch.",
+  },
+  {
+    name: "Business Website",
+    audience: "For growing teams and established businesses",
+    description: "Showcase a wider range of services on a multi-page site. Build in content management, enquiry forms and room to expand as your business grows.",
+  },
+  {
+    name: "Custom Web Development",
+    audience: "For organisations with complex requirements",
+    description: "Build a premium web experience around your brand and operations. Scope custom design, e-commerce, customer portals or integrations with your existing systems.",
+  },
+] as const;
 
 const stages = [
   ["Discover", "Map the people, processes and requirements behind the work."],
@@ -56,8 +75,17 @@ function Brand() {
     </a>
   );
 }
-function Enquiry({ wanted }: { wanted: number[] }) {
+function Enquiry({
+  wanted,
+  solution,
+  setSolution,
+}: {
+  wanted: number[];
+  solution: string;
+  setSolution: (value: string) => void;
+}) {
   const [submission, setSubmission] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const isWebsiteEnquiry = solution.startsWith("Website Development");
   return (
     <form
       className="enquiry"
@@ -75,13 +103,14 @@ function Enquiry({ wanted }: { wanted: number[] }) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               ...fields,
-              "Selected modules": wanted.map((i) => modules[i].name).join(", "),
+              "Selected modules": isWebsiteEnquiry ? "" : wanted.map((i) => modules[i].name).join(", "),
             }),
           });
           if (!response.ok || (await response.json()).sent !== true) {
             throw new Error("Enquiry was not accepted.");
           }
           form.reset();
+          setSolution("");
           setSubmission("sent");
         } catch {
           setSubmission("error");
@@ -116,10 +145,14 @@ function Enquiry({ wanted }: { wanted: number[] }) {
         ))}
         <label>
           Solution
-          <select name="Primary solution" defaultValue="">
+          <select name="Primary solution" value={solution} onChange={(event) => setSolution(event.target.value)}>
             <option value="" disabled>
-              Select a module
+              Select a service or module
             </option>
+            <option>Website Development</option>
+            {solution.startsWith("Website Development: ") && (
+              <option value={solution}>{solution.replace("Website Development: ", "")}</option>
+            )}
             {modules.map((m) => (
               <option key={m.name}>{m.name}</option>
             ))}
@@ -135,17 +168,28 @@ function Enquiry({ wanted }: { wanted: number[] }) {
       </fieldset>
       <label>
         Business requirements
-        <textarea name="Business requirements" rows={4} required maxLength={3000} disabled={submission === "sending"} placeholder="What would you like to simplify? Tell us about your team, current tools and priorities." />
+        <textarea
+          name="Business requirements"
+          rows={4}
+          required
+          maxLength={3000}
+          disabled={submission === "sending"}
+          placeholder={isWebsiteEnquiry
+            ? "Tell us what your website needs to do and whether you have an existing site."
+            : "What would you like to simplify? Tell us about your team, current tools and priorities."}
+        />
       </label>
       <label hidden aria-hidden="true">
         Leave this field blank
         <input name="Website" tabIndex={-1} autoComplete="off" />
       </label>
-      <div className="briefModules">
-        <span>Modules from your workspace</span>
-        <p>{wanted.map((i) => modules[i].name).join(" · ") || "No modules selected yet."}</p>
-        <a href="#workspace">Edit selection</a>
-      </div>
+      {!isWebsiteEnquiry && (
+        <div className="briefModules">
+          <span>Modules from your workspace</span>
+          <p>{wanted.map((i) => modules[i].name).join(" · ") || "No modules selected yet."}</p>
+          <a href="#workspace">Edit selection</a>
+        </div>
+      )}
       <button className="btn primary" type="submit" disabled={submission === "sending"}>
         {submission === "sending" ? "Sending…" : "Send enquiry"}
       </button>
@@ -159,6 +203,7 @@ function Enquiry({ wanted }: { wanted: number[] }) {
   );
 }
 export default function Home() {
+  const [solution, setSolution] = useState("");
   const [demoPaused, setDemoPaused] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(true);
@@ -169,6 +214,7 @@ export default function Home() {
     [stage, setStage] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null),
     hero = useRef<HTMLElement>(null);
+  const websiteDialog = useRef<HTMLDialogElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -400,6 +446,21 @@ export default function Home() {
                 </small>
               </button>
             ))}
+            <button
+              type="button"
+              className="appCard websiteCard"
+              aria-haspopup="dialog"
+              aria-controls="website-development"
+              onClick={() => websiteDialog.current?.showModal()}
+            >
+              <span className="cardhead">
+                <Globe aria-hidden="true" />
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </span>
+              <strong>Website Development</strong>
+              <p>From your first business site to a custom web platform built around how you work.</p>
+              <small>Explore website options</small>
+            </button>
           </div>
         </div>
       </section>
@@ -455,7 +516,15 @@ export default function Home() {
               ) : (
                 <p>Choose a requirement to add a module.</p>
               )}
-              <a className="btn secondary builderCta" href="#contact">Enquire about this workspace</a>
+              <a
+                className="btn secondary builderCta"
+                href="#contact"
+                onClick={() => {
+                  if (solution.startsWith("Website Development")) setSolution("");
+                }}
+              >
+                Enquire about this workspace
+              </a>
             </div>
           </div>
         </div>
@@ -579,7 +648,7 @@ export default function Home() {
           ))}
         </div>
       </section>
-      <section id="contact" className="band section">
+      <section id="contact" className="band section" tabIndex={-1}>
         <div className="shell split reveal">
           <div>
             <div className="eyebrow">
@@ -591,14 +660,13 @@ export default function Home() {
               <span>starts here.</span>
             </h2>
             <p>
-              Start with the work you want to improve. Put your priorities and
-              selected applications into an enquiry for our team.
+              Tell us what you want to build or improve and what matters most to your business.
             </p>
             <div className="closingCube">
               <Cube />
             </div>
           </div>
-          <Enquiry wanted={wanted} />
+          <Enquiry wanted={wanted} solution={solution} setSolution={setSolution} />
         </div>
       </section>
       <footer className="shell">
@@ -606,6 +674,40 @@ export default function Home() {
         <span>Modular business software</span>
         <a href="#top">Back to top ↑</a>
       </footer>
+      <dialog
+        id="website-development"
+        className="websiteDialog"
+        ref={websiteDialog}
+        aria-labelledby="website-development-title"
+      >
+        <div className="modalTop">
+          <h2 id="website-development-title">Website Development</h2>
+          <button type="button" aria-label="Close website options" onClick={() => websiteDialog.current?.close()}>
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        <p>Websites for every stage of business. We shape the project around your goals, budget and plans for growth.</p>
+        <div className="websiteOptions">
+          {websiteOptions.map(({ name, audience, description }) => (
+            <article key={name} className="websiteOption">
+              <p className="websiteAudience">{audience}</p>
+              <h3>{name}</h3>
+              <p>{description}</p>
+              <a
+                className="btn secondary"
+                href="#contact"
+                aria-label={`Enquire about this option: ${name}`}
+                onClick={() => {
+                  setSolution(`Website Development: ${name}`);
+                  websiteDialog.current?.close();
+                }}
+              >
+                Enquire about this option
+              </a>
+            </article>
+          ))}
+        </div>
+      </dialog>
       <dialog
         ref={dialog}
         onClose={() => setDemoOpen(false)}
