@@ -1,0 +1,29 @@
+name: Validate Node.js 22.24.0 on Linux
+on:
+  push:
+    branches: [validation/node-22-24-0]
+permissions:
+  contents: read
+jobs:
+  build-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+      - name: Verify exact Node version
+        run: test "$(node --version)" = "v22.24.0"
+      - run: npm ci
+      - run: npm run build
+        env:
+          STATIC_EXPORT: 'true'
+      - name: Verify static output
+        run: |
+          php -l hosting/contact.php
+          grep -Fq 'order-journey' out/index.html
+          grep -Fq '/contact.php' out/index.html
+          test -s out/mobile-dashboard-preview.webp
