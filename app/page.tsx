@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   AudioLines,
@@ -17,9 +16,10 @@ import {
   Menu,
   X,
 } from "lucide-react";
-import { Cube } from "../components/Cube";
 import { modules } from "../components/Modules";
 import { Dashboard } from "../components/Dashboard";
+import { OrderHandoff } from "../components/OrderHandoff";
+import { ScrollCraftRuntime } from "../components/ScrollCraftRuntime";
 
 const websiteOptions = [
   {
@@ -39,6 +39,14 @@ const websiteOptions = [
   },
 ] as const;
 
+const mobilePreviews = [
+  { title: "Customer visits", image: "/mobile-visit-preview.webp", alt: "Mobile customer visit screen with sample site details, location controls and a check-in timer" },
+  { title: "Customer accounts", image: "/mobile-customers-preview.webp", alt: "Mobile customer list with fictional accounts and regions" },
+  { title: "Can be track orders.", image: "/mobile-orders-preview.webp", alt: "Mobile My orders screen showing submitted orders with fictional order IDs, customers and amounts" },
+  { title: "Sales dashboard", image: "/mobile-dashboard-preview.webp", alt: "Mobile sales dashboard with sample orders, visits, margins and a monthly forecast" },
+  { title: "My Tasks", image: "/mobile-tasks-preview.webp", alt: "Dark mobile task dashboard showing 12 sample open tasks, three due today and two overdue" },
+] as const;
+
 const stages = [
   ["Discover", "Map the people, processes and requirements behind the work."],
   ["Design", "Translate the requirements into a connected workspace."],
@@ -48,25 +56,6 @@ const stages = [
     "Test the workflow with your team and introduce it into operations.",
   ],
   ["Evolve", "Expand the workspace as your business changes."],
-];
-const journey = [
-  ["Order placed", "A customer confirms a new equipment order."],
-  [
-    "Sales recorded",
-    "The sales team captures the order and its installation requirements.",
-  ],
-  [
-    "Request created",
-    "Service receives an installation request linked to the order.",
-  ],
-  [
-    "Visit assigned",
-    "A field technician receives the site details and scheduled visit.",
-  ],
-  [
-    "Report updated",
-    "The completed installation appears in operational reporting.",
-  ],
 ];
 function Brand() {
   return (
@@ -196,7 +185,7 @@ function Enquiry({
       <p role="status" className="enquiryStatus" data-state={submission}>
         {submission === "sent" && "Thanks. Your enquiry was sent."}
         {submission === "error" && (
-          <>We couldn’t send your enquiry. Try again or email <a href="mailto:dean@361true.co.za">dean@361true.co.za</a>.</>
+          "We couldn’t send your enquiry. Please try again."
         )}
       </p>
     </form>
@@ -210,7 +199,6 @@ export default function Home() {
   const [index, setIndex] = useState(0),
     [menu, setMenu] = useState(false),
     [wanted, setWanted] = useState<number[]>([0]),
-    [step, setStep] = useState(0),
     [stage, setStage] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null),
     hero = useRef<HTMLElement>(null);
@@ -261,12 +249,13 @@ export default function Home() {
       { threshold: 0.04 },
     );
     document
-      .querySelectorAll(".reveal,.hero")
+      .querySelectorAll(".reveal")
       .forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
   return (
     <main id="top">
+      <ScrollCraftRuntime />
       <a className="skip" href="#ecosystem">
         Skip to ecosystem
       </a>
@@ -302,6 +291,7 @@ export default function Home() {
       </header>
       <section
         className="hero"
+        data-sc-act="flow"
         ref={hero}
         onPointerMove={(e) => {
           if (e.pointerType === "mouse") {
@@ -338,6 +328,7 @@ export default function Home() {
             </div>
           </div>
           <div className="scene">
+            <div className="heroAtmosphere" aria-hidden="true" />
             <svg
               className="heroArtwork"
               viewBox="40 75 945 830"
@@ -361,9 +352,6 @@ export default function Home() {
                 </div>
               </foreignObject>
             </svg>
-            <div className="scenecube">
-              <Cube />
-            </div>
             <div className="demoControls">
               <span className="demoName">
                 <i /> {modules[index].name}
@@ -402,19 +390,8 @@ export default function Home() {
             </div>
           </div>
         </div>
-        <div className="shell herobottom">
-          <a href="#ecosystem">
-            <ArrowDown size={14} /> Scroll to explore
-          </a>
-          <span>
-            361TRUE <b>/</b> PLATFORM OVERVIEW
-          </span>
-        </div>
       </section>
-      <section id="ecosystem" className="section shell reveal">
-        <div className="eyebrow">
-          <i /> THE ECOSYSTEM
-        </div>
+      <section id="ecosystem" className="section shell" data-sc-act="flow">
         <div className="intro">
           <h2>
             One ecosystem.
@@ -428,7 +405,7 @@ export default function Home() {
         </div>
         <div id="applications" className="appList">
           <h3>Your business. Connected.</h3>
-          <div className="cards">
+          <div className="cards" data-sc-in data-sc-stagger="52">
             {modules.map(({ icon: Icon, name, desc }, i) => (
               <button
                 key={name}
@@ -462,6 +439,20 @@ export default function Home() {
               <small>Explore website options</small>
             </button>
           </div>
+          <section className="mobileShowcase" aria-labelledby="mobile-showcase-title">
+            <div className="mobileShowcaseIntro">
+              <h3 id="mobile-showcase-title">Sales tools for teams in the field</h3>
+              <p>Track sales, look up customer accounts, review monthly performance and follow up on tasks from a phone. These previews use sample data.</p>
+            </div>
+            <div className="mobilePreviewGrid">
+              {mobilePreviews.map(({ title, image, alt }) => (
+                <figure key={title}>
+                  <img src={image} alt={alt} width={760} height={1140} loading="lazy" decoding="async" />
+                  <figcaption>{title}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
         </div>
       </section>
       <section id="workspace" className="section band">
@@ -532,9 +523,6 @@ export default function Home() {
       <section id="approach" className="section shell reveal">
         <div className="editorialGrid">
           <div className="editorialCopy">
-            <div className="eyebrow">
-              <i /> OUR APPROACH
-            </div>
             <h2>
               Built around the
               <br />
@@ -563,56 +551,8 @@ export default function Home() {
           </figure>
         </div>
       </section>
-      <section className="band section operations">
-        <div className="shell editorialGrid reveal">
-          <figure className="sectionMedia operationsMedia">
-            <img
-              src="/field-service.webp"
-              alt="Field technician using a tablet beside commercial equipment"
-              width={1200}
-              height={800}
-              loading="lazy"
-              decoding="async"
-            />
-          </figure>
-          <div className="editorialCopy">
-            <div className="eyebrow">
-              <i /> CONNECTED OPERATIONS
-            </div>
-            <h2>
-              From order
-              <br />
-              <span>to outcome.</span>
-            </h2>
-            <p>Follow one illustrative order across the ecosystem.</p>
-            <div className="flowline" role="group" aria-label="Order journey steps">
-              {journey.map(([name], i) => (
-                <button
-                  aria-pressed={i === step}
-                  key={name}
-                  onClick={() => setStep(i)}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
-            <div className="journeyDetail" aria-live="polite">
-              <p key={step}>{journey[step][1]}</p>
-            </div>
-            <button
-              className="textlink"
-              onClick={() => setStep((current) => (current + 1) % journey.length)}
-            >
-              {step === journey.length - 1 ? "Replay journey" : "Next step"}{" "}
-              <ArrowRight size={15} />
-            </button>
-          </div>
-        </div>
-      </section>
+      <OrderHandoff />
       <section id="about" className="section shell reveal">
-        <div className="eyebrow">
-          <i /> ABOUT 361TRUE
-        </div>
         <div className="intro">
           <h2>
             Designed for business.
@@ -648,23 +588,25 @@ export default function Home() {
           ))}
         </div>
       </section>
-      <section id="contact" className="band section" tabIndex={-1}>
-        <div className="shell split reveal">
-          <div>
-            <div className="eyebrow">
-              <i /> LET’S BUILD TOGETHER
-            </div>
-            <h2>
-              Your next solution
-              <br />
-              <span>starts here.</span>
+      <section id="contact" className="band section contactSection" tabIndex={-1} aria-labelledby="contact-title">
+        <div className="shell contactLayout">
+          <div className="contactStory">
+            <h2 id="contact-title">
+              Let’s build something <span>that works for you.</span>
             </h2>
             <p>
-              Tell us what you want to build or improve and what matters most to your business.
+              Planning a website or looking to simplify how your team works? Tell us what you need and where you’d like to go.
             </p>
-            <div className="closingCube">
-              <Cube />
-            </div>
+            <figure className="contactPortrait">
+              <img
+                src="/contact-conversation.webp"
+                alt="Two colleagues discussing a document in an office overlooking Cape Town"
+                width={1200}
+                height={800}
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
           </div>
           <Enquiry wanted={wanted} solution={solution} setSolution={setSolution} />
         </div>
